@@ -1,0 +1,98 @@
+{
+  "phase": "01",
+  "gate": "G1",
+  "status": "PASS",
+  "artifacts": {
+    "brd": {
+      "title": "AI Document Summarisation Agent BRD",
+      "objective": "Speed up document review by 10x",
+      "functional_requirements": [
+        {
+          "id": "FR-01",
+          "description": "Ingest PDFs",
+          "pillars": [
+            "OBS"
+          ]
+        },
+        {
+          "id": "FR-02",
+          "description": "Summarise text",
+          "pillars": [
+            "RA"
+          ]
+        },
+        {
+          "id": "FR-03",
+          "description": "REST API integration",
+          "pillars": [
+            "SEC"
+          ]
+        }
+      ],
+      "non_functional_requirements": [
+        {
+          "id": "NFR-01",
+          "description": "< 60s latency",
+          "pillars": [
+            "COST"
+          ]
+        }
+      ],
+      "stakeholders": [
+        {
+          "role": "Product Owner",
+          "interest": "Delivery",
+          "influence": "H"
+        }
+      ]
+    },
+    "use_case_canvas": {
+      "primary_use_case": "Document summarisation for legal review",
+      "actors": [
+        "Legal analyst",
+        "Document management system"
+      ],
+      "triggers": [
+        "New document uploaded"
+      ],
+      "outcomes": [
+        "Summary generated with citations"
+      ]
+    },
+    "risk_tier": {
+      "tier": 2,
+      "rationale": "Handles sensitive legal documents; no autonomous decisions",
+      "hitl_checkpoints": [
+        "Summary review before publishing"
+      ]
+    },
+    "agent_charter": {
+      "name": "DocSumAgent",
+      "purpose": "Summarise legal documents with citations",
+      "constraints": [
+        "No autonomous publishing",
+        "PII must be redacted"
+      ],
+      "success_metrics": [
+        "Accuracy > 90%",
+        "Latency < 60s"
+      ]
+    }
+  },
+  "issues": [
+    "Document volume per day not specified"
+  ],
+  "recommendations": [
+    "Clarify DMS integration API before Phase 02"
+  ],
+  "hitl_required": true,
+  "next_phase": "02",
+  "_meta": {
+    "phase": "phase01",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}

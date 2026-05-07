@@ -1,0 +1,40 @@
+# ── Python ─────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# ── Virtual environments ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Secrets — never commit ──────────────────────────────────────────────────────
+.env
+*.pem
+*.key
+
+# ── Test / coverage artefacts ───────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.coveragerc
+
+# ── mypy / ruff caches ──────────────────────────────────────────────────────────
+.mypy_cache/
+.ruff_cache/
+
+# ── ADLC run outputs ────────────────────────────────────────────────────────────
+outputs/runs/
+outputs/evals/
+outputs/adlc.log
+
+# ── OS ─────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

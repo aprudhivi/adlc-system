@@ -1,0 +1,149 @@
+{
+  "phase": "07",
+  "gate": "G7",
+  "status": "PASS",
+  "artifacts": {
+    "drift_quality_reports": {
+      "sla_compliance": {
+        "availability_pct": 99.95,
+        "error_rate_pct": 0.3,
+        "p99_latency_ms": 420,
+        "slo_breaches": [],
+        "month_on_month_trend": "stable"
+      },
+      "model_drift": {
+        "baseline_phase": "04",
+        "metrics_compared": [
+          "accuracy",
+          "hallucination_rate",
+          "bias_score"
+        ],
+        "drift_detected": false,
+        "flagged_metrics": [],
+        "drift_threshold_pct": 15
+      },
+      "output_quality_trends": {
+        "weekly_scores": [
+          0.91,
+          0.92,
+          0.9,
+          0.93
+        ],
+        "trend": "improving",
+        "anomalies": []
+      },
+      "hallucination_bias_rescan": {
+        "hallucination_rate_pct": 1.2,
+        "bias_detected": false,
+        "rescan_date": "2026-04-01"
+      }
+    },
+    "cost_optimization_reports": {
+      "token_spend_analysis": {
+        "total_tokens_30d": 4500000,
+        "total_cost_usd_30d": 67.5,
+        "cost_per_unit_of_value": 0.045,
+        "top_cost_phases": [
+          "phase03",
+          "phase04"
+        ],
+        "pricing_data_age_days": 30,
+        "pricing_stale": false
+      },
+      "model_tier_recommendations": [
+        {
+          "phase": "phase01",
+          "current_model": "claude-sonnet-4-20250514",
+          "recommended_model": "claude-haiku-4-5-20251001",
+          "estimated_saving_pct": 25,
+          "slo_impact": "none",
+          "slo_breach_risk": false
+        }
+      ],
+      "caching_opportunities": [
+        {
+          "target": "phase02_architecture_prompt",
+          "strategy": "prompt_caching",
+          "estimated_saving_pct": 40
+        }
+      ],
+      "batching_opportunities": [
+        {
+          "target": "eval_dataset_generation",
+          "strategy": "batch_api",
+          "estimated_saving_pct": 50
+        }
+      ]
+    },
+    "improvement_triggers": [
+      {
+        "id": "IT-001",
+        "priority": "HIGH",
+        "title": "Add multi-language support to discovery phase",
+        "description": "Current BRD generation is English-only; non-English briefs produce degraded output.",
+        "affected_phase": "01",
+        "success_criteria": "BRD quality score >= 0.85 for Spanish and French briefs",
+        "estimated_effort": "M",
+        "feed_into_phase": "01"
+      },
+      {
+        "id": "IT-002",
+        "priority": "MEDIUM",
+        "title": "Improve JSON parse reliability in phase02",
+        "description": "Phase 02 occasionally produces malformed JSON responses (~2% of runs).",
+        "affected_phase": "02",
+        "success_criteria": "JSON parse error rate < 0.1%",
+        "estimated_effort": "S",
+        "feed_into_phase": "01"
+      }
+    ],
+    "retirement_plan": {
+      "current_agent_version": "1.0.0",
+      "retirement_criteria": [
+        {
+          "criterion": "SLO breach sustained for 3 consecutive months",
+          "measurement": "availability_pct < 99% for 3 months",
+          "threshold": "availability_pct < 99.0"
+        },
+        {
+          "criterion": "Model drift exceeds 30% from Phase 04 baseline",
+          "measurement": "drift_pct > 30 on accuracy metric",
+          "threshold": "drift_pct > 30"
+        },
+        {
+          "criterion": "Successor agent passes G4 with score >= 0.90",
+          "measurement": "eval_score >= 0.90 in Phase 04",
+          "threshold": "eval_score >= 0.90"
+        }
+      ],
+      "migration_path": {
+        "steps": [
+          "Run parallel traffic split (5% to successor) for 30 days",
+          "Promote successor to 100% traffic on retirement trigger",
+          "Archive current agent outputs and prompts"
+        ],
+        "rollback_available": true,
+        "rollback_window_days": 14
+      },
+      "sunset_timeline": {
+        "review_date": "2027-01-01",
+        "hard_sunset_date": "2027-04-01"
+      }
+    }
+  },
+  "issues": [],
+  "recommendations": [
+    "Consider enabling prompt caching for phase02 to reduce cost by ~40%",
+    "Schedule next drift rescan in 90 days"
+  ],
+  "hitl_required": false,
+  "next_phase": "01",
+  "_meta": {
+    "phase": "phase07",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}

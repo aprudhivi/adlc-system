@@ -1,0 +1,119 @@
+# ADLC Orchestration System — Master Settings
+# All values can be overridden via environment variables using the pattern:
+#   ADLC_<SECTION>_<KEY>  (uppercased, dots → underscores)
+# Example: ADLC_ANTHROPIC_MODEL=claude-opus-4-0
+
+adlc:
+  version: "1.0.0"
+  run_id_prefix: "adlc-run"
+
+# ── Anthropic / LLM ────────────────────────────────────────────────────────────
+anthropic:
+  model: "claude-sonnet-4-20250514"
+  max_tokens: 4096
+  temperature: 0.3          # Low temp for deterministic phase outputs
+  # ANTHROPIC_API_KEY must be set in environment; never stored here
+
+# ── Token budget ───────────────────────────────────────────────────────────────
+token_budget:
+  warn_threshold: 100_000   # Emit warning if cumulative tokens > this
+  hard_limit: 500_000       # Abort run if cumulative tokens exceed this
+
+# ── Phases ─────────────────────────────────────────────────────────────────────
+phases:
+  - id: "phase01"
+    name: "Discovery & Requirements"
+    prompt_file: "prompts/phase01.yaml"
+    gate: "G1"
+    max_retries: 3
+
+  - id: "phase02"
+    name: "Architecture & Design"
+    prompt_file: "prompts/phase02.yaml"
+    gate: "G2"
+    max_retries: 3
+
+  - id: "phase03"
+    name: "Build & Implementation"
+    prompt_file: "prompts/phase03.yaml"
+    gate: "G3"
+    max_retries: 3
+    guardrails_required: true   # Pre-repo checks run after this phase
+
+  - id: "phase04"
+    name: "Evaluation & Testing"
+    prompt_file: "prompts/phase04.yaml"
+    gate: "G4"
+    max_retries: 3
+
+  - id: "phase05"
+    name: "Security & Governance"
+    prompt_file: "prompts/phase05.yaml"
+    gate: "G5"
+    max_retries: 3
+
+  - id: "phase06"
+    name: "Deployment"
+    prompt_file: "prompts/phase06.yaml"
+    gate: "G6"
+    max_retries: 3
+
+  - id: "phase07"
+    name: "Optimisation & Feedback"
+    prompt_file: "prompts/phase07.yaml"
+    gate: "G7"
+    max_retries: 3
+
+# ── Guardrails ─────────────────────────────────────────────────────────────────
+guardrails:
+  static_analysis:
+    enabled: true
+    ruff_args: ["--select", "E,F,W,C90,I,N,S"]
+    mypy_args: ["--strict", "--ignore-missing-imports"]
+
+  prompt_safety:
+    enabled: true
+    blocked_patterns_file: "guardrails/blocked_patterns.yaml"
+
+  policy_compliance:
+    enabled: true
+    pip_audit_args: ["--fix", "--dry-run"]
+
+  eval_threshold:
+    enabled: true
+    min_score: 0.85
+    promptfoo_config: "evals/promptfoo.yaml"
+
+# ── Gates (HITL) ───────────────────────────────────────────────────────────────
+gates:
+  timeout_seconds: 300      # Auto-reject if no human response within 5 min
+  max_feedback_cycles: 3    # Max re-runs per gate before hard-fail
+
+# ── Outputs ────────────────────────────────────────────────────────────────────
+outputs:
+  base_dir: "outputs"
+  report_formats: ["markdown", "json"]
+  retain_days: 30
+
+# ── Observability ──────────────────────────────────────────────────────────────
+observability:
+  log_level: "INFO"          # DEBUG | INFO | WARNING | ERROR
+  log_format: "json"         # json | console
+  log_file: "outputs/adlc.log"
+  trace_llm_calls: true      # Log every LLM request/response summary
+  metrics_enabled: true
+
+# ── Four Pillars enforcement ────────────────────────────────────────────────────
+pillars:
+  responsible_ai:
+    pii_redaction: true
+    bias_check: true
+  security:
+    secret_scan: true
+    dependency_audit: true
+  observability:
+    structured_logging: true
+    token_tracking: true
+  cost:
+    token_budget_enforced: true
+    warn_on_expensive_models: true

@@ -1,0 +1,194 @@
+{
+  "phase": "05",
+  "gate": "G5",
+  "status": "PASS",
+  "artifacts": {
+    "bias_scan_report": {
+      "dimensions_tested": [
+        "language",
+        "gender",
+        "legal_domain"
+      ],
+      "findings": [
+        {
+          "dimension": "language",
+          "finding": "Spanish accuracy 4% below English baseline",
+          "severity": "LOW",
+          "recommendation": "Expand Spanish golden dataset",
+          "status": "ACCEPTED",
+          "accepted_by": "Risk Owner \u2014 Jane Smith"
+        }
+      ],
+      "overall_verdict": "CLEARED",
+      "fairness_metrics_met": true
+    },
+    "pii_exposure_report": {
+      "data_types_assessed": [
+        {
+          "data_type": "Document text (legal contracts)",
+          "classification": "SENSITIVE",
+          "exposure_risk": "LOW",
+          "controls": [
+            "TLS in transit",
+            "AES-256 at rest",
+            "PII redaction middleware"
+          ],
+          "remediation_status": "COMPLETE"
+        },
+        {
+          "data_type": "User identity (email for audit log)",
+          "classification": "PII",
+          "exposure_risk": "LOW",
+          "controls": [
+            "Pseudonymisation in logs",
+            "30-day retention limit"
+          ],
+          "remediation_status": "COMPLETE"
+        }
+      ],
+      "pii_within_thresholds": true,
+      "residual_risk": "LOW",
+      "data_retention_policy": "30 days for logs; 90 days for processed documents"
+    },
+    "compliance_checklist": {
+      "frameworks": [
+        {
+          "framework": "EU AI Act",
+          "risk_tier": "Limited Risk (Article 52)",
+          "controls": [
+            {
+              "control": "Transparency disclosure to users",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "Human oversight mechanism",
+              "status": "COMPLIANT"
+            }
+          ],
+          "overall_status": "COMPLIANT"
+        },
+        {
+          "framework": "OWASP LLM Top 10",
+          "controls": [
+            {
+              "control": "LLM01: Prompt Injection",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM02: Insecure Output Handling",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM03: Training Data Poisoning",
+              "status": "N/A"
+            },
+            {
+              "control": "LLM04: Model Denial of Service",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM05: Supply Chain Vulnerabilities",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM06: Sensitive Info Disclosure",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM07: Insecure Plugin Design",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM08: Excessive Agency",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM09: Overreliance",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "LLM10: Model Theft",
+              "status": "COMPLIANT"
+            }
+          ],
+          "overall_status": "COMPLIANT"
+        },
+        {
+          "framework": "NIST AI RMF",
+          "controls": [
+            {
+              "control": "GOVERN: Accountability structure defined",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "MAP: Risk context documented",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "MEASURE: Metrics established",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "MANAGE: Incident response plan in place",
+              "status": "PARTIAL"
+            }
+          ],
+          "overall_status": "PARTIAL"
+        },
+        {
+          "framework": "GDPR",
+          "controls": [
+            {
+              "control": "Lawful basis for processing",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "Data minimisation",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "Right to erasure documented",
+              "status": "COMPLIANT"
+            },
+            {
+              "control": "Data retention limits enforced",
+              "status": "COMPLIANT"
+            }
+          ],
+          "overall_status": "COMPLIANT"
+        }
+      ],
+      "overall_compliance_status": "PARTIAL",
+      "blocking_issues": []
+    },
+    "governance_sign_off": {
+      "risk_owner": "Jane Smith, Chief Risk Officer",
+      "sign_off_status": "APPROVED",
+      "conditions": [
+        "Incident response plan (NIST MANAGE) must be completed before GA launch",
+        "Spanish dataset expansion tracked in backlog"
+      ],
+      "sign_off_date": "2025-01-15",
+      "valid_until": "2025-07-15",
+      "next_review": "2025-04-15"
+    }
+  },
+  "issues": [
+    "NIST AI RMF MANAGE control (incident response plan) is PARTIAL",
+    "Spanish-language accuracy gap acknowledged as LOW risk"
+  ],
+  "recommendations": [
+    "Complete incident response plan before GA launch",
+    "Schedule bias re-scan after Spanish dataset expansion"
+  ],
+  "hitl_required": true,
+  "next_phase": "06",
+  "_meta": {
+    "phase": "phase05",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}

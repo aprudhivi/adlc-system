@@ -1,0 +1,105 @@
+{
+  "phase": "03",
+  "gate": "G3",
+  "status": "PASS",
+  "artifacts": {
+    "agentic_workflow": {
+      "orchestration": "ADLC Orchestrator chains agents sequentially",
+      "agent_chain": [
+        {
+          "step": 1,
+          "agent": "IngestionAgent",
+          "input": "pdf_bytes",
+          "output": "extracted_text",
+          "on_failure": "retry x3 then HITL"
+        },
+        {
+          "step": 2,
+          "agent": "SummaryAgent",
+          "input": "extracted_text",
+          "output": "summary_with_citations",
+          "on_failure": "retry x3 then HITL"
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "pdf_parser",
+          "agent": "IngestionAgent",
+          "purpose": "Extract text from PDF bytes"
+        },
+        {
+          "tool": "citation_extractor",
+          "agent": "SummaryAgent",
+          "purpose": "Locate source passages"
+        }
+      ],
+      "hitl_checkpoints": [
+        "Risk-tier 3+ documents routed to human review queue"
+      ]
+    },
+    "tool_integrations": {
+      "mcp_connectors": [
+        {
+          "name": "SharePoint MCP",
+          "protocol": "MCP",
+          "endpoint": "${SHAREPOINT_MCP_ENDPOINT}",
+          "auth": "OAuth2 via env var SHAREPOINT_CLIENT_SECRET",
+          "operations": [
+            "list_documents",
+            "get_document",
+            "upload_summary"
+          ]
+        }
+      ],
+      "external_apis": [
+        {
+          "name": "Anthropic API",
+          "base_url": "${ANTHROPIC_API_BASE}",
+          "auth": "Bearer ${ANTHROPIC_API_KEY}",
+          "retry_policy": "exponential backoff, max 5 attempts"
+        }
+      ]
+    },
+    "ci_code_repo": {
+      "code_scaffolds": [
+        {
+          "filename": "agents/ingestion_agent.py",
+          "language": "python",
+          "content": "# ADLC-generated scaffold\nimport anthropic\nimport structlog\n\nlog = structlog.get_logger()\n\nclass IngestionAgent:\n    def run(self, pdf_bytes: bytes) -> str:\n        # ADLC-TODO: implement PDF extraction\n        raise NotImplementedError\n"
+        }
+      ],
+      "dockerfile": "FROM python:3.12-slim\nRUN useradd -m -u 1000 app\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nUSER app\nCMD [\"python\", \"orchestrator.py\"]\n",
+      "ci_pipeline": "name: CI\non: [push, pull_request]\njobs:\n  lint-and-test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: {python-version: '3.12'}\n      - run: pip install -r requirements.txt\n      - run: ruff check .\n      - run: mypy .\n      - run: pytest --cov=. --cov-report=term-missing\n      - run: pip-audit\n",
+      "env_template": "# ADLC Environment Variables \u2014 copy to .env and fill in values\nANTHROPIC_API_KEY=<your-anthropic-api-key>\nSHAREPOINT_MCP_ENDPOINT=<mcp-endpoint-url>\nSHAREPOINT_CLIENT_SECRET=<oauth2-client-secret>\n",
+      "developer_runbook": "## Local Setup\n1. `python -m venv .venv && source .venv/bin/activate`\n2. `pip install -r requirements.txt`\n3. Copy `.env.example` to `.env` and fill in secrets\n4. `python orchestrator.py run --brief brief.txt --skip-gates`\n",
+      "versioned_prompts": [
+        {
+          "file": "prompts/phase01.yaml",
+          "version": "1.0"
+        },
+        {
+          "file": "prompts/phase02.yaml",
+          "version": "1.0"
+        }
+      ]
+    }
+  },
+  "issues": [
+    "SharePoint MCP connector endpoint URL not yet confirmed",
+    "PDF parsing for scanned docs (image-only) requires OCR \u2014 out of scope v1"
+  ],
+  "recommendations": [
+    "Add OCR support in v2 for image-only PDFs",
+    "Consider streaming responses for documents > 50 pages"
+  ],
+  "hitl_required": true,
+  "next_phase": "04",
+  "_meta": {
+    "phase": "phase03",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}

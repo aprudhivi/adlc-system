@@ -1,0 +1,98 @@
+# ADLC Prompt Registry — versioned index of all system prompts
+# Each entry tracks the phase, current version, and file path.
+# Version the registry with git tags: git tag prompts/vX.Y.Z
+
+registry_version: "1.0.0"
+schema_version: "1"
+
+prompts:
+  - id: "phase01_discovery"
+    phase: "phase01"
+    name: "Discovery & Requirements Agent"
+    version: "1.0.0"
+    file: "prompts/phase01.yaml"
+    description: >
+      Elicits, clarifies, and structures a use-case brief into a formal
+      requirements specification and stakeholder map.
+    changelog:
+      - version: "1.0.0"
+        date: "2025-01-01"
+        notes: "Initial release"
+
+  - id: "phase02_design"
+    phase: "02"
+    name: "Design Agent"
+    version: "1.0"
+    file: "prompts/phase02.yaml"
+    description: >
+      Produces solution architecture, guardrail spec, data flow diagram,
+      and prompt specifications from the approved BRD.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"
+
+  - id: "phase03_build"
+    phase: "03"
+    name: "Build Agent"
+    version: "1.0"
+    file: "prompts/phase03.yaml"
+    description: >
+      Produces agentic workflow, tool integrations & MCP connectors,
+      and a CI-configured code repo from the approved architecture.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"
+
+  - id: "phase04_eval_test"
+    phase: "04"
+    name: "Eval & Test Agent"
+    version: "1.0"
+    file: "prompts/phase04.yaml"
+    description: >
+      Produces eval datasets, eval reports & scorecards, a red-team report,
+      and hallucination & bias analysis from agent code and prompt library.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"
+
+  - id: "phase05_sec_gov"
+    phase: "05"
+    name: "Security & Governance Agent"
+    version: "1.0"
+    file: "prompts/phase05.yaml"
+    description: >
+      Produces bias scan report, PII exposure report, compliance checklist
+      (EU AI Act, OWASP LLM Top 10, NIST AI RMF, GDPR), and governance sign-off.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"
+
+  - id: "phase06_deploy"
+    phase: "06"
+    name: "Deploy Agent"
+    version: "1.0"
+    file: "prompts/phase06.yaml"
+    description: >
+      Produces runbook & incident playbook, incident response plan,
+      training materials, and live dashboards for production go-live.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"
+
+  - id: "phase07_optimize"
+    phase: "07"
+    name: "Optimization & Improvement Agent"
+    version: "1.0"
+    file: "prompts/phase07.yaml"
+    description: >
+      Produces drift & quality reports, cost optimization reports,
+      improvement triggers, and a retirement plan from production telemetry.
+    changelog:
+      - version: "1.0"
+        date: "2025-01-01"
+        notes: "Aligned to unified ADLC output schema (phase/gate/status/artifacts)"

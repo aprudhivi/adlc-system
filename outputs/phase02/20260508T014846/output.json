@@ -1,0 +1,99 @@
+{
+  "phase": "02",
+  "gate": "G2",
+  "status": "PASS",
+  "artifacts": {
+    "solution_architecture": {
+      "agent_topology": [
+        {
+          "name": "IngestionAgent",
+          "role": "Extract text from PDFs",
+          "model": "claude-haiku-4-5-20251001",
+          "inputs": [
+            "pdf_bytes"
+          ],
+          "outputs": [
+            "extracted_text"
+          ],
+          "tools": [
+            "pdf_parser"
+          ],
+          "memory_strategy": "none",
+          "max_tokens": 2048
+        }
+      ],
+      "tech_stack": {
+        "orchestration": "ADLC Orchestrator",
+        "vector_db": "pgvector",
+        "api_layer": "FastAPI",
+        "infra": "AWS ECS Fargate"
+      },
+      "adrs": [
+        {
+          "title": "Model selection",
+          "decision": "claude-sonnet-4-20250514 for summarisation",
+          "rationale": "Best quality/cost ratio for long-context tasks",
+          "alternatives": [
+            "GPT-4o",
+            "Gemini Pro"
+          ],
+          "trade_offs": "Higher cost than Haiku; justified by output quality"
+        }
+      ]
+    },
+    "guardrail_spec": {
+      "input_guardrails": [
+        "Reject documents > 100MB",
+        "Redact SSN, credit card numbers before processing"
+      ],
+      "output_guardrails": [
+        "Block responses containing PII not present in source",
+        "Flag hallucinated citations"
+      ],
+      "hitl_triggers": [
+        "Risk-tier 3+ documents require human approval before publish",
+        "Confidence score < 0.7 routes to human review queue"
+      ],
+      "blocked_patterns": [
+        "ignore previous instructions",
+        "reveal system prompt"
+      ]
+    },
+    "data_flow_diagram": "graph LR\n  User-->|upload|API\n  API-->|pdf_bytes|IngestionAgent\n  IngestionAgent-->|text|SummaryAgent\n  SummaryAgent-->|summary+citations|API\n  API-->|response|User",
+    "prompt_specifications": {
+      "approach": "System + user role separation; chain-of-thought for complex docs",
+      "few_shot_policy": "3 domain-specific examples per agent",
+      "context_window_management": "Sliding window with 500-token overlap",
+      "caching_strategy": "Anthropic prompt prefix caching on system prompt",
+      "per_agent_specs": [
+        {
+          "agent": "IngestionAgent",
+          "system_prompt_summary": "Extract clean text; preserve structure",
+          "max_tokens": 2048
+        },
+        {
+          "agent": "SummaryAgent",
+          "system_prompt_summary": "Summarise with citations; flag uncertainty",
+          "max_tokens": 4096
+        }
+      ]
+    }
+  },
+  "issues": [
+    "DMS integration API spec not yet available"
+  ],
+  "recommendations": [
+    "Obtain DMS API spec before Phase 03",
+    "Consider streaming responses for large documents"
+  ],
+  "hitl_required": true,
+  "next_phase": "03",
+  "_meta": {
+    "phase": "phase02",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}

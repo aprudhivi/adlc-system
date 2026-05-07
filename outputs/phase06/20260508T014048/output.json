@@ -1,0 +1,226 @@
+{
+  "phase": "06",
+  "gate": "G6",
+  "status": "PASS",
+  "artifacts": {
+    "runbook_incident_playbook": {
+      "pre_deployment_checklist": [
+        "All CI checks green on main branch",
+        "Governance sign-off dated within 90 days",
+        "Secrets rotated and validated in secrets manager",
+        "Canary environment provisioned and smoke-tested"
+      ],
+      "canary_deployment": {
+        "traffic_split": "5% canary / 95% stable",
+        "success_criteria": [
+          "Error rate < 1% over 30 minutes",
+          "P95 latency < 3000ms",
+          "No CRITICAL alerts fired"
+        ],
+        "observation_window_minutes": 30,
+        "promotion_steps": [
+          "5% \u2192 25% \u2192 50% \u2192 100%"
+        ]
+      },
+      "deployment_steps": [
+        "Push Docker image to ECR (tag: release-<version>)",
+        "Update ECS task definition with new image",
+        "Deploy canary (5% traffic) via blue/green switch",
+        "Monitor for 30 minutes against success criteria",
+        "Promote to 100% if criteria met; else rollback"
+      ],
+      "rollback_procedure": {
+        "trigger_conditions": [
+          "Error rate > 5% for 5 consecutive minutes",
+          "P99 latency > 5000ms for 5 consecutive minutes",
+          "CRITICAL alert fired"
+        ],
+        "rollback_steps": [
+          "Switch ECS service back to previous task definition revision",
+          "Verify traffic returns to stable (< 1% error rate)",
+          "Notify on-call Slack channel #incidents",
+          "Open post-mortem ticket"
+        ],
+        "max_rollback_time_minutes": 5,
+        "data_migration_reversal": "Apply reverse migration script v<prev>"
+      },
+      "post_deployment_verification": [
+        "Smoke test /health and /v1/summarise endpoints",
+        "Verify structured logs flowing to log aggregator",
+        "Confirm SLO dashboards show green",
+        "Confirm no PII in log output (automated check)"
+      ],
+      "on_call_escalation": {
+        "primary": "On-call engineer (PagerDuty rotation)",
+        "secondary": "Engineering lead",
+        "tertiary": "CTO for SEV1"
+      }
+    },
+    "incident_response_plan": {
+      "severity_levels": [
+        {
+          "level": "SEV1",
+          "description": "Complete service outage or data breach",
+          "response_sla_minutes": 15,
+          "escalation": "CTO + Legal notified immediately"
+        },
+        {
+          "level": "SEV2",
+          "description": "Significant degradation affecting > 20% of users",
+          "response_sla_minutes": 30,
+          "escalation": "Engineering lead notified"
+        },
+        {
+          "level": "SEV3",
+          "description": "Minor degradation, workaround available",
+          "response_sla_minutes": 120,
+          "escalation": "On-call engineer handles"
+        }
+      ],
+      "escalation_matrix": {
+        "SEV1": [
+          "On-call",
+          "Eng Lead",
+          "CTO",
+          "Legal"
+        ],
+        "SEV2": [
+          "On-call",
+          "Eng Lead"
+        ],
+        "SEV3": [
+          "On-call"
+        ]
+      },
+      "communication_channels": {
+        "internal": "#incidents Slack channel",
+        "external": "Status page at status.example.com",
+        "regulatory": "DPO notified within 72h for data breaches (GDPR Art. 33)"
+      },
+      "post_mortem_template": {
+        "sections": [
+          "Incident timeline",
+          "Root cause analysis",
+          "Impact assessment",
+          "Immediate remediation steps",
+          "Long-term prevention measures",
+          "Action items with owners and due dates"
+        ],
+        "sla_to_publish_hours": 48
+      }
+    },
+    "training_materials": {
+      "user_guide": {
+        "title": "DocSumAgent User Guide v1.0",
+        "sections": [
+          "Getting started: uploading a document",
+          "Understanding the summary output",
+          "Reviewing citations",
+          "Requesting human review for flagged documents",
+          "FAQ"
+        ],
+        "format": "Confluence page + PDF export"
+      },
+      "operator_runbook": {
+        "title": "DocSumAgent Operator Runbook v1.0",
+        "sections": [
+          "System architecture overview",
+          "Starting and stopping the service",
+          "Monitoring and alerting reference",
+          "Common operational tasks",
+          "Escalation contacts"
+        ],
+        "format": "Confluence page"
+      },
+      "release_notes": {
+        "version": "1.0.0",
+        "highlights": [
+          "Initial release: PDF summarisation with citations",
+          "English language support",
+          "SharePoint MCP integration"
+        ],
+        "known_limitations": [
+          "Spanish accuracy 4% below English baseline \u2014 v2 planned",
+          "Image-only PDFs not supported"
+        ]
+      }
+    },
+    "live_dashboards": {
+      "dashboards": [
+        {
+          "name": "ADLC Service Overview",
+          "tool": "Datadog",
+          "panels": [
+            "Request rate (req/min)",
+            "Error rate (%)",
+            "P50 / P95 / P99 latency (ms)",
+            "Token usage per request",
+            "Active model version"
+          ]
+        },
+        {
+          "name": "Cost & Token Budget",
+          "tool": "Datadog",
+          "panels": [
+            "Daily token spend vs budget",
+            "Cost per summarisation ($)",
+            "Token budget utilisation (%)"
+          ]
+        }
+      ],
+      "slos": [
+        {
+          "service": "Summarisation API",
+          "availability_pct": 99.9,
+          "latency_p95_ms": 3000,
+          "error_budget_pct": 0.1,
+          "burn_rate_alert": "Page if error budget consumed > 50% in 1h"
+        }
+      ],
+      "alert_rules": [
+        {
+          "name": "High error rate",
+          "condition": "error_rate > 5% for 5m",
+          "severity": "SEV2",
+          "channel": "#incidents"
+        },
+        {
+          "name": "Token budget overrun",
+          "condition": "daily_token_spend > 80% of budget",
+          "severity": "SEV3",
+          "channel": "#cost-alerts"
+        },
+        {
+          "name": "P99 latency breach",
+          "condition": "p99_latency > 5000ms for 5m",
+          "severity": "SEV2",
+          "channel": "#incidents"
+        }
+      ],
+      "on_call_rotation": {
+        "tool": "PagerDuty",
+        "schedule": "Weekly rotation, Mon 09:00 UTC handoff",
+        "primary_contact": "On-call engineer",
+        "escalation_timeout_minutes": 15
+      }
+    }
+  },
+  "issues": [
+    "Status page (status.example.com) not yet provisioned",
+    "Confluence space for training materials pending IT approval"
+  ],
+  "recommendations": [
+    "Provision status page before go-live",
+    "Obtain Confluence space approval this sprint"
+  ],
+  "hitl_required": true,
+  "next_phase": "07",
+  "_meta": {
+    "phase": "phase06",
+    "run_id": "local",
+    "model": "claude-sonnet-4-20250514",
+    "input_tokens": 100,
+    "output_tokens": 200,
+    "total_tokens": 300
+  }
+}
